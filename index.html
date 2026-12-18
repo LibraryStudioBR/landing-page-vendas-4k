@@ -280,7 +280,7 @@ const FONTE_HTML = (typeof document !== "undefined")
 
 function planoPadrao(nome, periodo, etiqueta, descricao, beneficios, preco){
   return {id:"p"+Math.random().toString(36).slice(2,9), nome:nome, preco:preco||"", periodo:periodo,
-    etiqueta:etiqueta||"", descricao:descricao, beneficios:beneficios, checkout:"",
+    etiqueta:etiqueta||"", descricao:descricao, textoNovo:"", beneficios:beneficios, checkout:"",
     botao:"Assinar agora", plataforma:"", metodos:METODOS.slice(0,5), mostrar:true};
 }
 function estadoPadrao(){
@@ -417,6 +417,7 @@ function cartaoPlano(p){
     + '<div class="periodo">'+esc(p.periodo)+"</div>"
     + '<div class="preco">'+precoHtml(p)+"</div>"
     + '<p class="desc">'+esc(p.descricao)+"</p>"
+    + (p.textoNovo?'<p class="desc" style="color:#eef2ff">'+esc(p.textoNovo)+"</p>":"")
     + '<ul class="beneficios">'+bens+"</ul>"
     + '<div class="pagamentos">Checkout'+(p.plataforma?" "+esc(p.plataforma):"")+": "+esc((p.metodos||[]).join(" • "))+"</div>"
     + '<button class="btn" onclick="abrirCheckout(\'plano\',\''+p.id+'\')">'+esc(p.botao||"Assinar agora")+"</button>"
@@ -795,6 +796,7 @@ function abaPlanos(){
       + campoTexto("Etiqueta dourada (opcional)", p.etiqueta, "setItem('planos',"+i+",'etiqueta',this.value)")
       + "</div>"
       + campoArea("Descrição curta", p.descricao, "setItem('planos',"+i+",'descricao',this.value)")
+      + campoArea("Texto novo do plano (aparece no cartão do cliente)", p.textoNovo||"", "setItem('planos',"+i+",'textoNovo',this.value)")
       + campoArea("O que desbloqueia — um item por linha", (p.beneficios||[]).join("\n"), "setBeneficios("+i+",this.value)")
       + campoPlataforma(p.plataforma, "setItem('planos',"+i+",'plataforma',this.value)")
       + campoTexto("Link do checkout (pagamento) — Hotmart, Kiwify, Cakto, Lastlink etc.", p.checkout, "setItem('planos',"+i+",'checkout',this.value)")
