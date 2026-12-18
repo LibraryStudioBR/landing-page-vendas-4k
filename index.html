@@ -134,7 +134,7 @@ th{color:var(--gold2)}
 
 <header>
   <div class="topbar">
-    <div class="brand" id="brandTopo">Minha Página de Vendas</div>
+    <div class="brand" id="brandTopo">Clube do Pro</div>
     <nav id="menuTopo"></nav>
     <button class="btn pequeno" id="botaoLoginAdmin" onclick="location.hash='admin';abrirAdmin()">Login admin</button>
   </div>
@@ -280,7 +280,7 @@ function planoPadrao(nome, periodo, etiqueta, descricao, beneficios, preco){
 function estadoPadrao(){
   return {
     salvoEm:0,
-    marca:"Minha Página de Vendas",
+    marca:"Clube do Pro",
     heroSelo:"",
     heroTitulo:"Aprenda, evolua e transforme a sua vida",
     heroSubtitulo:"Aulas e conteúdos para você estudar no seu ritmo, com planos por mês, meses Premium, Anual Exclusivo e Vitalício Pro Ilimitado.",
@@ -354,6 +354,7 @@ function carregarEstado(){
   for(const k in padrao.mostrarPaginas){
     if(estado.mostrarPaginas[k]===undefined) estado.mostrarPaginas[k]=padrao.mostrarPaginas[k];
   }
+  if(estado.marca==="Minha Página de Vendas") estado.marca="Clube do Pro";
   // Preços escolhidos por Douglas (Clube do Pro Premium): preenche plano sem preço
   // mesmo se o navegador já tinha uma versão antiga salva com "A definir".
   const precosPadrao = {"Mensal":"R$ 50,00","Trimestral Premium":"R$ 120,00",
