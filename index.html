@@ -235,17 +235,13 @@ th{color:var(--gold2)}
 <!-- CHECKOUT -->
 <div class="janela-fundo" id="checkoutFundo" role="dialog" aria-modal="true">
   <div class="janela">
-    <h2>Finalizar compra</h2>
+    <h2>Matricular-se</h2>
     <p class="resumo" id="checkoutResumo"></p>
     <form id="formCheckout">
-      <label>Como você quer pagar?</label>
+      <label>Escolha como pagar:</label>
       <div class="metodos" id="checkoutMetodos"></div>
-      <label>Seu nome</label>
-      <input class="campo" id="checkoutNome" required autocomplete="name">
-      <label>Seu e-mail para a matrícula</label>
-      <input class="campo" id="checkoutEmail" type="email" required autocomplete="email">
       <div class="aviso" id="checkoutAviso"></div>
-      <button class="btn" type="submit" id="checkoutBotao">Ir para o checkout e pagar</button>
+      <button class="btn" type="submit" id="checkoutBotao">Matricular — ir direto ao checkout</button>
     </form>
     <button class="fechar" onclick="fecharCheckout()">Voltar</button>
   </div>
@@ -456,8 +452,8 @@ function abrirCheckout(tipo, id){
   const preco = String(item.preco||"").trim() ? item.preco : "preço a definir";
   document.getElementById("checkoutResumo").innerHTML =
     "Você escolheu: <b>"+esc(nome)+"</b>" + (item.periodo?" ("+esc(item.periodo)+")":"")
-    + "<br>Valor: <b>"+esc(preco)+"</b><br>Escolha como pagar e toque no botão dourado. "
-    + "O pagamento é feito na página segura do checkout.";
+    + "<br>Valor: <b>"+esc(preco)+"</b><br>Escolha Pix, boleto ou cartão e toque no botão dourado: "
+    + "vai direto para o checkout, sem pedir e-mail aqui.";
   const metodos = (item.metodos&&item.metodos.length)?item.metodos:METODOS;
   metodoEscolhido = metodos[0];
   document.getElementById("checkoutMetodos").innerHTML = metodos.map(function(m){
@@ -478,23 +474,21 @@ function enviarCheckout(ev){
   ev.preventDefault();
   if(!checkoutAtual) return;
   const item=checkoutAtual.item;
-  const nome=document.getElementById("checkoutNome").value.trim();
-  const email=document.getElementById("checkoutEmail").value.trim();
   const aviso=document.getElementById("checkoutAviso");
   const matriculas=lerJSON(CHAVE_MATRICULAS,[]);
-  matriculas.push({data:new Date().toISOString(), nome:nome, email:email,
+  matriculas.push({data:new Date().toISOString(), nome:"", email:"",
     item:(checkoutAtual.tipo==="plano"?item.nome:item.titulo),
     preco:item.preco||"", pagamento:metodoEscolhido});
   gravarJSON(CHAVE_MATRICULAS, matriculas);
   const link=normalizarUrl(item.checkout);
   if(link){
     aviso.className="aviso ok";
-    aviso.textContent="✓ Matrícula registrada neste aparelho. Abrindo o checkout para pagar com "+metodoEscolhido+"...";
+    aviso.textContent="✓ Abrindo o checkout direto para pagar com "+metodoEscolhido+"...";
     window.open(link,"_blank","noopener");
   }else{
     aviso.className="aviso erro";
     aviso.innerHTML="O checkout deste item ainda não foi ligado pelo administrador. "
-      +"Sua matrícula ficou registrada neste aparelho. Toque em Voltar e fale na página de Contato para concluir a compra.";
+      +"Toque em Voltar e fale na página de Contato para concluir a compra.";
   }
 }
 function enviarContato(ev){
