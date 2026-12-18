@@ -305,27 +305,27 @@ function estadoPadrao(){
     planos:[
       planoPadrao("Mensal","por mês","","Para começar e conhecer, mês a mês.",
         ["Aulas desbloqueadas enquanto assina","Conteúdo novo todo mês","Cancele quando quiser"], "R$ 50,00",
-        {plataforma:"Mercado Pago", metodos:["Cartão de crédito"],
-         linksPagamento:{"Cartão de crédito":"https://mpago.la/2eRqZyx"}}),
+        {plataforma:"Mercado Pago", metodos:["Pix","Boleto","Cartão de crédito","Cartão de débito","Fatura"],
+         linksPagamento:{Pix:"https://mpago.la/2eRqZyx", Boleto:"https://mpago.la/2eRqZyx", "Cartão de crédito":"https://mpago.la/2eRqZyx", "Cartão de débito":"https://mpago.la/2eRqZyx", Fatura:"https://mpago.la/2eRqZyx"}}),
       planoPadrao("Bimestral Premium","2 meses","","Dois meses de acesso Premium com economia.",
-        ["Tudo do Mensal","Aulas Premium desbloqueadas","2 meses sem se preocupar com renovação"], "", {plataforma:"Mercado Pago", metodos:["Cartão de crédito"],
-         linksPagamento:{"Cartão de crédito":"https://mpago.la/2eRqZyx"}}),
+        ["Tudo do Mensal","Aulas Premium desbloqueadas","2 meses sem se preocupar com renovação"], "", {plataforma:"Mercado Pago", metodos:["Pix","Boleto","Cartão de crédito","Cartão de débito","Fatura"],
+         linksPagamento:{Pix:"https://mpago.la/2eRqZyx", Boleto:"https://mpago.la/2eRqZyx", "Cartão de crédito":"https://mpago.la/2eRqZyx", "Cartão de débito":"https://mpago.la/2eRqZyx", Fatura:"https://mpago.la/2eRqZyx"}}),
       planoPadrao("Trimestral Premium","3 meses","MAIS ESCOLHIDO","Três meses Premium para avançar de verdade.",
         ["Tudo do Bimestral Premium","Aulas Premium desbloqueadas","3 meses de acesso completo"], "R$ 120,00",
-        {plataforma:"Mercado Pago", metodos:["Cartão de crédito"],
-         linksPagamento:{"Cartão de crédito":"https://mpago.la/2eRqZyx"}}),
+        {plataforma:"Mercado Pago", metodos:["Pix","Boleto","Cartão de crédito","Cartão de débito","Fatura"],
+         linksPagamento:{Pix:"https://mpago.la/2eRqZyx", Boleto:"https://mpago.la/2eRqZyx", "Cartão de crédito":"https://mpago.la/2eRqZyx", "Cartão de débito":"https://mpago.la/2eRqZyx", Fatura:"https://mpago.la/2eRqZyx"}}),
       planoPadrao("Semestral Premium","6 meses","","Meio ano de acesso Premium.",
         ["Tudo do Trimestral Premium","Aulas Premium desbloqueadas","6 meses de acesso completo"], "R$ 200,00",
-        {plataforma:"Mercado Pago", metodos:["Cartão de crédito"],
-         linksPagamento:{"Cartão de crédito":"https://mpago.la/2eRqZyx"}}),
+        {plataforma:"Mercado Pago", metodos:["Pix","Boleto","Cartão de crédito","Cartão de débito","Fatura"],
+         linksPagamento:{Pix:"https://mpago.la/2eRqZyx", Boleto:"https://mpago.la/2eRqZyx", "Cartão de crédito":"https://mpago.la/2eRqZyx", "Cartão de débito":"https://mpago.la/2eRqZyx", Fatura:"https://mpago.la/2eRqZyx"}}),
       planoPadrao("Anual Exclusivo","12 meses","EXCLUSIVO","Um ano inteiro de acesso exclusivo.",
         ["Tudo do Semestral Premium","Conteúdos exclusivos do plano anual","12 meses de acesso completo"], "R$ 350,00",
-        {plataforma:"Mercado Pago", metodos:["Cartão de crédito"],
-         linksPagamento:{"Cartão de crédito":"https://mpago.la/2eRqZyx"}}),
+        {plataforma:"Mercado Pago", metodos:["Pix","Boleto","Cartão de crédito","Cartão de débito","Fatura"],
+         linksPagamento:{Pix:"https://mpago.la/2eRqZyx", Boleto:"https://mpago.la/2eRqZyx", "Cartão de crédito":"https://mpago.la/2eRqZyx", "Cartão de débito":"https://mpago.la/2eRqZyx", Fatura:"https://mpago.la/2eRqZyx"}}),
       planoPadrao("Vitalício Pro Ilimitado","para sempre","PRO ILIMITADO","Pague uma vez e tenha acesso para sempre.",
         ["Todas as aulas desbloqueadas","Acesso ilimitado, sem mensalidade","Atualizações futuras incluídas"], "R$ 1.000,00",
-        {plataforma:"Mercado Pago", metodos:["Cartão de crédito"],
-         linksPagamento:{"Cartão de crédito":"https://mpago.la/2eRqZyx"}})
+        {plataforma:"Mercado Pago", metodos:["Pix","Boleto","Cartão de crédito","Cartão de débito","Fatura"],
+         linksPagamento:{Pix:"https://mpago.la/2eRqZyx", Boleto:"https://mpago.la/2eRqZyx", "Cartão de crédito":"https://mpago.la/2eRqZyx", "Cartão de débito":"https://mpago.la/2eRqZyx", Fatura:"https://mpago.la/2eRqZyx"}})
     ],
     cursos:[
       {id:"c1", titulo:"Curso principal", descricao:"Edite este cartão no painel do administrador: título, texto, imagem e link do checkout.",
@@ -381,8 +381,10 @@ function carregarEstado(){
     // Douglas: preenche mesmo em navegador com versão antiga salva sem o link.
     {
       pl.linksPagamento=pl.linksPagamento||{};
-      if(!String(pl.linksPagamento["Cartão de crédito"]||"").trim())
-        pl.linksPagamento["Cartão de crédito"]="https://mpago.la/2eRqZyx";
+      ["Pix","Boleto","Cartão de crédito","Cartão de débito","Fatura"].forEach(function(m){
+        if(!String(pl.linksPagamento[m]||"").trim())
+          pl.linksPagamento[m]="https://mpago.la/2eRqZyx";
+      });
       if(!pl.plataforma) pl.plataforma="Mercado Pago";
     }
   });
