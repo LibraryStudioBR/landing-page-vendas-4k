@@ -416,6 +416,10 @@ function adicionarLinkMenu(){
   estado.menuLinks.push({id:"m"+Math.random().toString(36).slice(2,9),
     texto:"Novo link", link:"", mostrar:true});
   salvarAutomatico(); renderAdmin();
+  setTimeout(function(){
+    const el=document.getElementById("link-menu-"+(estado.menuLinks.length-1));
+    if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
+  },80);
 }
 function precoHtml(item){
   if(!String(item.preco||"").trim()) return 'A definir';
@@ -788,7 +792,11 @@ function enviarImagemHero(input){
   leitor.readAsDataURL(arq);
 }
 function abaMenu(){
-  return '<div class="bloco"><h3>Menu do topo — editor de texto</h3>'
+  return '<div class="bloco"><h3>Adicionar link — criar novo no menu</h3>'
+    + "<p style='color:var(--muted);line-height:1.6'>Toque no botão para criar um link novo no menu do topo. "
+    + "Depois escreva o texto do botão e cole qualquer link.</p>"
+    + '<div class="botoes-linha"><button class="btn" onclick="adicionarLinkMenu()">+ Adicionar link ao menu</button></div></div>'
+    + '<div class="bloco"><h3>Menu do topo — editor de texto</h3>'
     + "<p style='color:var(--muted);line-height:1.6'>Edite o texto de cada botão do menu: Início, Conteúdos, Sobre, Contato, Dúvidas e Planos. Salva sozinho ao digitar.</p>" 
     + ORDEM_MENU.map(function(v){
         return campoTexto("Nome do botão: "+v, estado.menu[v], "setCampo('menu."+v+"',this.value)");
@@ -804,7 +812,7 @@ function abaMenu(){
     + "<p style='color:var(--muted);line-height:1.6'>Crie um botão novo no menu: escreva o texto, cole qualquer link "
     + "(Hotmart, Kiwify, Cakto, Lastlink, WhatsApp, Instagram...) e ele aparece no menu para o cliente clicar.</p>"
     + (estado.menuLinks||[]).map(function(l,i){
-        return '<div class="bloco"><h3>Link do menu '+(i+1)+" — "+esc(l.texto)+"</h3>"
+        return '<div class="bloco" id="link-menu-'+i+'"><h3>Link do menu '+(i+1)+" — "+esc(l.texto)+"</h3>"
           + campoTexto("Texto do botão no menu", l.texto, "setItem('menuLinks',"+i+",'texto',this.value)")
           + campoTexto("Link (cole o endereço)", l.link, "setItem('menuLinks',"+i+",'link',this.value)")
           + '<div class="checks"><label><input type="checkbox"'+(l.mostrar!==false?" checked":"")
