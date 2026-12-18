@@ -278,8 +278,8 @@ const CHAVE_DESBLOQUEADOS = "landingVendas4k_desbloqueados_v1";
 const FONTE_HTML = (typeof document !== "undefined")
   ? "<!DOCTYPE html>\n" + document.documentElement.outerHTML : "";
 
-function planoPadrao(nome, periodo, etiqueta, descricao, beneficios){
-  return {id:"p"+Math.random().toString(36).slice(2,9), nome:nome, preco:"", periodo:periodo,
+function planoPadrao(nome, periodo, etiqueta, descricao, beneficios, preco){
+  return {id:"p"+Math.random().toString(36).slice(2,9), nome:nome, preco:preco||"", periodo:periodo,
     etiqueta:etiqueta||"", descricao:descricao, beneficios:beneficios, checkout:"",
     botao:"Assinar agora", plataforma:"", metodos:METODOS.slice(0,5), mostrar:true};
 }
@@ -306,17 +306,17 @@ function estadoPadrao(){
     ],
     planos:[
       planoPadrao("Mensal","por mês","","Para começar e conhecer, mês a mês.",
-        ["Aulas desbloqueadas enquanto assina","Conteúdo novo todo mês","Cancele quando quiser"]),
+        ["Aulas desbloqueadas enquanto assina","Conteúdo novo todo mês","Cancele quando quiser"], "R$ 50,00"),
       planoPadrao("Bimestral Premium","2 meses","","Dois meses de acesso Premium com economia.",
         ["Tudo do Mensal","Aulas Premium desbloqueadas","2 meses sem se preocupar com renovação"]),
       planoPadrao("Trimestral Premium","3 meses","MAIS ESCOLHIDO","Três meses Premium para avançar de verdade.",
-        ["Tudo do Bimestral Premium","Aulas Premium desbloqueadas","3 meses de acesso completo"]),
+        ["Tudo do Bimestral Premium","Aulas Premium desbloqueadas","3 meses de acesso completo"], "R$ 120,00"),
       planoPadrao("Semestral Premium","6 meses","","Meio ano de acesso Premium.",
-        ["Tudo do Trimestral Premium","Aulas Premium desbloqueadas","6 meses de acesso completo"]),
+        ["Tudo do Trimestral Premium","Aulas Premium desbloqueadas","6 meses de acesso completo"], "R$ 200,00"),
       planoPadrao("Anual Exclusivo","12 meses","EXCLUSIVO","Um ano inteiro de acesso exclusivo.",
-        ["Tudo do Semestral Premium","Conteúdos exclusivos do plano anual","12 meses de acesso completo"]),
+        ["Tudo do Semestral Premium","Conteúdos exclusivos do plano anual","12 meses de acesso completo"], "R$ 350,00"),
       planoPadrao("Vitalício Pro Ilimitado","para sempre","PRO ILIMITADO","Pague uma vez e tenha acesso para sempre.",
-        ["Todas as aulas desbloqueadas","Acesso ilimitado, sem mensalidade","Atualizações futuras incluídas"])
+        ["Todas as aulas desbloqueadas","Acesso ilimitado, sem mensalidade","Atualizações futuras incluídas"], "R$ 1.000,00")
     ],
     cursos:[
       {id:"c1", titulo:"Curso principal", descricao:"Edite este cartão no painel do administrador: título, texto, imagem e link do checkout.",
