@@ -176,6 +176,15 @@ th{color:var(--gold2)}
   </main>
 </section>
 
+<!-- CONTEÚDOS -->
+<section class="view" id="view-conteudos">
+  <main><div class="secao">
+    <h2>Conteúdos</h2>
+    <p class="sub">Veja a informação de cada conteúdo. O conteúdo completo fica bloqueado e é liberado após a aquisição de um plano.</p>
+    <div class="grade" id="gradeBlocos"></div>
+  </div></main>
+</section>
+
 <!-- PLANOS -->
 <section class="view" id="view-planos">
   <main>
@@ -264,6 +273,7 @@ const CHAVE_ESTADO = "landingVendas4k_estado_v1";
 const CHAVE_ADMIN = "landingVendas4k_admin_v1";
 const CHAVE_MATRICULAS = "landingVendas4k_matriculas_v1";
 const CHAVE_MENSAGENS = "landingVendas4k_mensagens_v1";
+const CHAVE_DESBLOQUEADOS = "landingVendas4k_desbloqueados_v1";
 const FONTE_HTML = (typeof document !== "undefined")
   ? "<!DOCTYPE html>\n" + document.documentElement.outerHTML : "";
 
@@ -281,8 +291,8 @@ function estadoPadrao(){
     heroSubtitulo:"Aulas e conteúdos para você estudar no seu ritmo, com planos por mês, meses Premium, Anual Exclusivo e Vitalício Pro Ilimitado.",
     heroBotao:"Ver planos e assinar",
     heroImagem:"",
-    menu:{inicio:"Início", sobre:"Sobre", contato:"Contato", duvidas:"Dúvidas", planos:"Planos"},
-    mostrarPaginas:{sobre:true, contato:true, duvidas:true},
+    menu:{inicio:"Início", conteudos:"Conteúdos", sobre:"Sobre", contato:"Contato", duvidas:"Dúvidas", planos:"Planos"},
+    mostrarPaginas:{conteudos:true, sobre:true, contato:true, duvidas:true},
     sobreTitulo:"Sobre",
     sobreTexto:"Aqui você aprende com calma e cresce todos os dias.\n\nEscolha o plano que combina com você: mensal, meses Premium, Anual Exclusivo ou Vitalício Pro Ilimitado. Depois do pagamento no checkout, sua matrícula é liberada e as aulas do seu plano ficam desbloqueadas.",
     contatoTexto:"Preencha abaixo ou chame no WhatsApp. Respondo o mais rápido que puder.",
@@ -314,7 +324,8 @@ function estadoPadrao(){
     blocos:[
       {id:"b1", titulo:"Como funciona o editor",
        texto:"Este conteúdo explica como utilizar o menu do editor para adicionar blocos de texto e links de plataformas como Hotmart, Kiwify, Cakto e Lastlink. O acesso completo a essas funcionalidades e a liberação para uso estarão disponíveis após a aquisição de um plano.",
-       plataforma:"", link:"", botao:"Ver planos", mostrar:true}
+       completo:"Conteúdo completo liberado. Edite este texto no admin, na aba Blocos e links.",
+       bloqueado:true, codigo:"", plataforma:"", link:"", botao:"Ver planos", mostrar:true}
     ]
   };
 }
@@ -361,7 +372,7 @@ function salvarAutomatico(){
 }
 
 /* ============ VISITANTE ============ */
-const ORDEM_MENU=["inicio","sobre","contato","duvidas","planos"];
+const ORDEM_MENU=["inicio","conteudos","sobre","contato","duvidas","planos"];
 let viewAtual="inicio";
 function irPara(view){
   if(view!=="inicio" && view!=="planos" && estado.mostrarPaginas[view]===false) view="inicio";
@@ -398,13 +409,44 @@ function cartaoPlano(p){
     + '<button class="btn" onclick="abrirCheckout(\'plano\',\''+p.id+'\')">'+esc(p.botao||"Assinar agora")+"</button>"
     + "</article>";
 }
+function blocoDesbloqueado(b){
+  if(b.bloqueado===false) return true;
+  return lerJSON(CHAVE_DESBLOQUEADOS,[]).indexOf(b.id)>=0;
+}
 function cartaoBloco(b){
-  return '<article class="cartao">'
+  const liberado=blocoDesbloqueado(b);
+  let corpo='<article class="cartao">'
     + (b.plataforma?'<span class="etiqueta">'+esc(b.plataforma)+"</span>":"")
     + "<h3>"+esc(b.titulo)+"</h3>"
-    + '<p class="desc" style="text-align:left">'+esc(b.texto)+"</p>"
-    + '<button class="btn" onclick="abrirLinkBloco(\''+b.id+'\')">'+esc(b.botao||"Abrir link")+"</button>"
-    + "</article>";
+    + '<p class="desc" style="text-align:left">'+esc(b.texto)+"</p>";
+  if(liberado){
+    if(b.completo) corpo+='<p class="desc" style="text-align:left;color:#eef2ff">'+esc(b.completo)+"</p>";
+    corpo+='<div class="pagamentos">✓ Conteúdo desbloqueado</div>'
+      + '<button class="btn" onclick="abrirLinkBloco(\''+b.id+'\')">'+esc(b.botao||"Abrir link")+"</button>";
+  }else{
+    corpo+='<div class="pagamentos">🔒 Conteúdo bloqueado — liberado após adquirir um plano</div>'
+      + '<button class="btn" onclick="irPara(\'planos\')">Assinar para desbloquear</button>'
+      + '<button class="fechar" onclick="desbloquearBloco(\''+b.id+'\')">Já paguei — desbloquear com código</button>';
+  }
+  return corpo+"</article>";
+}
+function desbloquearBloco(id){
+  const b=(estado.blocos||[]).find(function(x){return x.id===id;});
+  if(!b) return;
+  if(!String(b.codigo||"").trim()){
+    alert("Este conteúdo ainda não tem código de desbloqueio. Assine um plano ou fale na página de Contato.");
+    return;
+  }
+  const digitado=prompt("Digite o código de desbloqueio que você recebeu após o pagamento:");
+  if(digitado===null) return;
+  if(digitado.trim()===String(b.codigo).trim()){
+    const lista=lerJSON(CHAVE_DESBLOQUEADOS,[]);
+    if(lista.indexOf(id)<0){ lista.push(id); gravarJSON(CHAVE_DESBLOQUEADOS,lista); }
+    renderVisitante();
+    alert("✓ Conteúdo desbloqueado!");
+  }else{
+    alert("Código não confere. Confira o código recebido após o pagamento.");
+  }
 }
 function abrirLinkBloco(id){
   const b=(estado.blocos||[]).find(function(x){return x.id===id;});
@@ -448,6 +490,8 @@ function renderVisitante(){
   const blocos = (estado.blocos||[]).filter(function(b){return b.mostrar!==false;});
   document.getElementById("gradeBlocosInicio").innerHTML = blocos.map(cartaoBloco).join("");
   document.getElementById("secaoBlocosInicio").style.display = blocos.length?"":"none";
+  document.getElementById("gradeBlocos").innerHTML =
+    blocos.map(cartaoBloco).join("") || '<p class="sub">Nenhum conteúdo publicado ainda.</p>';
   document.getElementById("secaoCursosPlanos").style.display = cursos.length?"":"none";
   document.getElementById("sobreTitulo").textContent = estado.sobreTitulo;
   document.getElementById("sobreTexto").textContent = estado.sobreTexto;
@@ -717,7 +761,7 @@ function abaMenu(){
         return campoTexto("Nome do botão: "+v, estado.menu[v], "setCampo('menu."+v+"',this.value)");
       }).join("")
     + '<div class="checks">'
-    + ["sobre","contato","duvidas"].map(function(v){
+    + ["conteudos","sobre","contato","duvidas"].map(function(v){
         return '<label><input type="checkbox"'+(estado.mostrarPaginas[v]!==false?" checked":"")
           +' onchange="estado.mostrarPaginas.'+v+'=this.checked;salvarAutomatico()">Mostrar página '+esc(estado.menu[v])+"</label>";
       }).join("")
@@ -773,15 +817,21 @@ function abaCursos(){
 function abaBlocos(){
   return '<div class="bloco"><h3>Blocos de texto e links das plataformas</h3>'
     + "<p style='color:var(--muted);line-height:1.6'>Cada bloco aparece na página inicial para o cliente. "
-    + "Escolha a plataforma (Hotmart, Kiwify, Cakto, Lastlink...), cole o link e salve — o botão Salvar fica no topo e também salva sozinho ao digitar.</p></div>"
+    + "Escolha a plataforma (Hotmart, Kiwify, Cakto, Lastlink...), cole o link e salve — o botão Salvar fica no topo e também salva sozinho ao digitar. "
+    + "Com o bloqueio ligado, o cliente vê só a informação; o conteúdo completo abre com o código que você entrega após o pagamento.</p></div>"
     + (estado.blocos||[]).map(function(b,i){
       return '<div class="bloco"><h3>Bloco '+(i+1)+" — "+esc(b.titulo)+"</h3>"
         + campoTexto("Título do bloco", b.titulo, "setItem('blocos',"+i+",'titulo',this.value)")
-        + campoArea("Texto do bloco", b.texto, "setItem('blocos',"+i+",'texto',this.value)")
+        + campoArea("Informação que o cliente vê antes de pagar", b.texto, "setItem('blocos',"+i+",'texto',this.value)")
+        + campoArea("Conteúdo completo (só aparece depois de desbloquear)", b.completo||"", "setItem('blocos',"+i+",'completo',this.value)")
+        + campoTexto("Código de desbloqueio (entregue ao cliente após o pagamento)", b.codigo||"", "setItem('blocos',"+i+",'codigo',this.value)")
         + campoPlataforma(b.plataforma, "setItem('blocos',"+i+",'plataforma',this.value)")
         + campoTexto("Link da plataforma (Hotmart, Kiwify, Cakto, Lastlink...)", b.link, "setItem('blocos',"+i+",'link',this.value)")
         + campoTexto("Texto do botão", b.botao, "setItem('blocos',"+i+",'botao',this.value)")
-        + '<div class="checks"><label><input type="checkbox"'+(b.mostrar!==false?" checked":"")
+        + '<div class="checks">'
+        + '<label><input type="checkbox"'+(b.bloqueado!==false?" checked":"")
+        + ' onchange="estado.blocos['+i+'].bloqueado=this.checked;salvarAutomatico()">Conteúdo bloqueado até pagar</label>'
+        + '<label><input type="checkbox"'+(b.mostrar!==false?" checked":"")
         + ' onchange="estado.blocos['+i+'].mostrar=this.checked;salvarAutomatico()">Mostrar este bloco para o cliente</label></div>'
         + '<div class="botoes-linha">'
         + '<button class="btn pequeno sec" onclick="testarLinkBloco('+i+')">Testar link</button>'
@@ -793,7 +843,9 @@ function abaBlocos(){
 function adicionarBloco(){
   estado.blocos=estado.blocos||[];
   estado.blocos.push({id:"b"+Math.random().toString(36).slice(2,9), titulo:"Novo bloco",
-    texto:"Escreva o texto aqui.", plataforma:"", link:"", botao:"Abrir link", mostrar:true});
+    texto:"Informação do conteúdo para o cliente ver antes de pagar.",
+    completo:"Conteúdo completo liberado após o pagamento.", bloqueado:true, codigo:"",
+    plataforma:"", link:"", botao:"Abrir link", mostrar:true});
   salvarAutomatico(); renderPainel();
 }
 function testarLinkBloco(indice){
