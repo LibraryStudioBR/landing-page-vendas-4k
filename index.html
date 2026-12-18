@@ -711,6 +711,12 @@ function setCampo(caminho, valor){
   const partes=caminho.split("."); let alvo=estado;
   for(let i=0;i<partes.length-1;i++) alvo=alvo[partes[i]];
   alvo[partes[partes.length-1]]=valor;
+  if(caminho==="marca"){
+    document.title = estado.marca + " — Planos e cursos";
+    const b=document.getElementById("brandTopo"); if(b) b.textContent=estado.marca;
+    const r=document.getElementById("rodapeMarca");
+    if(r) r.textContent="© " + new Date().getFullYear() + " " + estado.marca;
+  }
   salvarAutomatico();
 }
 function setItem(lista, indice, campo, valor){
@@ -746,8 +752,12 @@ function renderPainel(){
     + "Não limpe os dados deste navegador antes de baixar.</p></div>";
 }
 function abaTextos(){
-  return '<div class="bloco"><h3>Topo e imagem principal 4K</h3>'
-    + campoTexto("Nome da página / marca", estado.marca, "setCampo('marca',this.value)")
+  return '<div class="bloco"><h3>Nome no topo — editor de texto</h3>'
+    + "<p style='color:var(--muted);line-height:1.6'>Troque o nome que aparece no topo da página. "
+    + "Agora está <b>"+esc(estado.marca)+"</b>. Escreva o nome novo aqui e ele troca na hora, salva sozinho.</p>"
+    + campoTexto("Nome novo do topo (trocar aqui)", estado.marca, "setCampo('marca',this.value)")
+    + "</div>"
+    + '<div class="bloco"><h3>Topo e imagem principal 4K</h3>'
     + campoTexto("Título grande", estado.heroTitulo, "setCampo('heroTitulo',this.value)")
     + campoArea("Texto abaixo do título", estado.heroSubtitulo, "setCampo('heroSubtitulo',this.value)")
     + campoTexto("Texto do botão dourado", estado.heroBotao, "setCampo('heroBotao',this.value)")
