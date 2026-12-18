@@ -281,6 +281,7 @@ function estadoPadrao(){
   return {
     salvoEm:0,
     marca:"Clube do Pro",
+    checkoutBotao:"Matricular — ir direto ao checkout",
     heroSelo:"",
     heroTitulo:"Aprenda, evolua e transforme a sua vida",
     heroSubtitulo:"Aulas e conteúdos para você estudar no seu ritmo, com planos por mês, meses Premium, Anual Exclusivo e Vitalício Pro Ilimitado.",
@@ -506,6 +507,7 @@ function renderVisitante(){
     esc(partes.slice(0,meio).join(" ")) + ' <span class="dourado">' + esc(partes.slice(meio).join(" ")) + "</span>";
   document.getElementById("heroSubtitulo").textContent = estado.heroSubtitulo;
   document.getElementById("heroBotao").textContent = estado.heroBotao;
+  document.getElementById("checkoutBotao").textContent = estado.checkoutBotao || "Matricular — ir direto ao checkout";
   renderMenu();
   const planos = estado.planos.filter(function(p){return p.mostrar!==false;});
   const htmlPlanos = planos.map(cartaoPlano).join("") || '<p class="sub">Nenhum plano publicado ainda.</p>';
@@ -716,6 +718,9 @@ function setCampo(caminho, valor){
   const partes=caminho.split("."); let alvo=estado;
   for(let i=0;i<partes.length-1;i++) alvo=alvo[partes[i]];
   alvo[partes[partes.length-1]]=valor;
+  if(caminho==="checkoutBotao"){
+    const cb=document.getElementById("checkoutBotao"); if(cb) cb.textContent=valor;
+  }
   if(caminho==="marca"){
     document.title = estado.marca + " — Planos e cursos";
     const b=document.getElementById("brandTopo"); if(b) b.textContent=estado.marca;
@@ -841,7 +846,12 @@ function camposLinksPagamento(lista, i, item){
       }).join("");
 }
 function abaPlanos(){
-  return '<div class="bloco"><h3>Planos e preços — editor de texto de cada plano</h3>'
+  return '<div class="bloco"><h3>Botão Matricular — editor de texto</h3>'
+    + "<p style='color:var(--muted);line-height:1.6'>Troque o texto do botão dourado da janela Matricular-se. "
+    + "Agora está <b>"+esc(estado.checkoutBotao||"Matricular — ir direto ao checkout")+"</b>. Escreva o texto novo e salva sozinho.</p>"
+    + campoTexto("Texto novo do botão (alterar aqui)", estado.checkoutBotao||"", "setCampo('checkoutBotao',this.value)")
+    + "</div>"
+    + '<div class="bloco"><h3>Planos e preços — editor de texto de cada plano</h3>'
     + "<p style='color:var(--muted);line-height:1.6'>Cada plano abaixo tem seu próprio editor de texto: nome, período, preço, etiqueta, "
     + "descrição, o que desbloqueia, plataforma, link do checkout e texto do botão. Salva sozinho ao digitar e o botão Salvar fica no topo.</p>"
     + '<div class="botoes-linha"><button class="btn" onclick="adicionarPlano()">Adicionar plano</button></div></div>'
