@@ -770,8 +770,12 @@ function abaMenu(){
     + "para você entrar, acrescente <b>#admin</b> no fim do endereço da página.</p></div>";
 }
 function abaPlanos(){
-  return estado.planos.map(function(p,i){
-    return '<div class="bloco"><h3>Plano '+(i+1)+" — "+esc(p.nome)+"</h3>"
+  return '<div class="bloco"><h3>Planos e preços — editor de texto de cada plano</h3>'
+    + "<p style='color:var(--muted);line-height:1.6'>Cada plano abaixo tem seu próprio editor de texto: nome, período, preço, etiqueta, "
+    + "descrição, o que desbloqueia, plataforma, link do checkout e texto do botão. Salva sozinho ao digitar e o botão Salvar fica no topo.</p>"
+    + '<div class="botoes-linha"><button class="btn" onclick="adicionarPlano()">Adicionar plano</button></div></div>'
+    + estado.planos.map(function(p,i){
+    return '<div class="bloco"><h3>Plano '+(i+1)+" — "+esc(p.nome)+" · editor de texto</h3>"
       + '<div class="linha2">'
       + campoTexto("Nome do plano", p.nome, "setItem('planos',"+i+",'nome',this.value)")
       + campoTexto("Período (ex.: por mês, 3 meses, para sempre)", p.periodo, "setItem('planos',"+i+",'periodo',this.value)")
