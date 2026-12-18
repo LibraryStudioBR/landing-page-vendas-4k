@@ -136,6 +136,7 @@ th{color:var(--gold2)}
   <div class="topbar">
     <div class="brand" id="brandTopo">Minha Página de Vendas</div>
     <nav id="menuTopo"></nav>
+    <button class="btn pequeno" id="botaoLoginAdmin" onclick="location.hash='admin';abrirAdmin()">Login admin</button>
   </div>
 </header>
 
@@ -628,7 +629,7 @@ function renderLogin(){
     + '<button class="btn" onclick="entrarAdmin()">'+(criando?"Criar admin e entrar":"Entrar")+"</button>"
     + (criando?"":'<button class="link-simples" onclick="esqueciSenha()">Esqueci a senha</button>')
     + '<button class="fechar" onclick="fecharAdmin()">Voltar para a página de vendas</button>'
-    + "<p style='font-size:14px'>O login fica salvo só neste aparelho/navegador, sem nuvem. O visitante não vê esta tela.</p>"
+    + "<p style='font-size:14px'>O login fica salvo só neste aparelho/navegador, sem nuvem. Só entra quem tem a senha do administrador.</p>"
     + "</div>";
   const campo=document.getElementById("adminEmail"); if(campo) campo.focus();
 }
