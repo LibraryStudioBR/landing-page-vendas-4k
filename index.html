@@ -272,10 +272,12 @@ const CHAVE_DESBLOQUEADOS = "landingVendas4k_desbloqueados_v1";
 const FONTE_HTML = (typeof document !== "undefined")
   ? "<!DOCTYPE html>\n" + document.documentElement.outerHTML : "";
 
-function planoPadrao(nome, periodo, etiqueta, descricao, beneficios, preco){
-  return {id:"p"+Math.random().toString(36).slice(2,9), nome:nome, preco:preco||"", periodo:periodo,
+function planoPadrao(nome, periodo, etiqueta, descricao, beneficios, preco, extra){
+  const pl={id:"p"+Math.random().toString(36).slice(2,9), nome:nome, preco:preco||"", periodo:periodo,
     etiqueta:etiqueta||"", descricao:descricao, textoNovo:"", beneficios:beneficios, checkout:"",
     botao:"Assinar agora", plataforma:"", metodos:METODOS.slice(0,5), linksPagamento:{}, mostrar:true};
+  if(extra) for(const k in extra) pl[k]=extra[k];
+  return pl;
 }
 function estadoPadrao(){
   return {
@@ -302,7 +304,9 @@ function estadoPadrao(){
     ],
     planos:[
       planoPadrao("Mensal","por mês","","Para começar e conhecer, mês a mês.",
-        ["Aulas desbloqueadas enquanto assina","Conteúdo novo todo mês","Cancele quando quiser"], "R$ 50,00"),
+        ["Aulas desbloqueadas enquanto assina","Conteúdo novo todo mês","Cancele quando quiser"], "R$ 50,00",
+        {plataforma:"Mercado Pago", metodos:["Cartão de crédito"],
+         linksPagamento:{"Cartão de crédito":"https://mpago.la/2eRqZyx"}}),
       planoPadrao("Bimestral Premium","2 meses","","Dois meses de acesso Premium com economia.",
         ["Tudo do Mensal","Aulas Premium desbloqueadas","2 meses sem se preocupar com renovação"]),
       planoPadrao("Trimestral Premium","3 meses","MAIS ESCOLHIDO","Três meses Premium para avançar de verdade.",
@@ -364,6 +368,14 @@ function carregarEstado(){
   if(!estado.blocos || !estado.blocos.length) estado.blocos=padrao.blocos;
   (estado.planos||[]).forEach(function(pl){
     if(!String(pl.preco||"").trim() && precosPadrao[pl.nome]) pl.preco=precosPadrao[pl.nome];
+    // Link do Mercado Pago do Mensal (Cartão de crédito), enviado por Douglas:
+    // preenche mesmo em navegador com versão antiga salva sem o link.
+    if(pl.nome==="Mensal"){
+      pl.linksPagamento=pl.linksPagamento||{};
+      if(!String(pl.linksPagamento["Cartão de crédito"]||"").trim())
+        pl.linksPagamento["Cartão de crédito"]="https://mpago.la/2eRqZyx";
+      if(!pl.plataforma) pl.plataforma="Mercado Pago";
+    }
   });
 }
 let timerSalvar=null;
