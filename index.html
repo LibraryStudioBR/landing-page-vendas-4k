@@ -275,7 +275,7 @@ const FONTE_HTML = (typeof document !== "undefined")
 function planoPadrao(nome, periodo, etiqueta, descricao, beneficios, preco){
   return {id:"p"+Math.random().toString(36).slice(2,9), nome:nome, preco:preco||"", periodo:periodo,
     etiqueta:etiqueta||"", descricao:descricao, textoNovo:"", beneficios:beneficios, checkout:"",
-    botao:"Assinar agora", plataforma:"", metodos:METODOS.slice(0,5), mostrar:true};
+    botao:"Assinar agora", plataforma:"", metodos:METODOS.slice(0,5), linksPagamento:{}, mostrar:true};
 }
 function estadoPadrao(){
   return {
@@ -315,7 +315,7 @@ function estadoPadrao(){
     ],
     cursos:[
       {id:"c1", titulo:"Curso principal", descricao:"Edite este cartão no painel do administrador: título, texto, imagem e link do checkout.",
-       imagem:"", preco:"", checkout:"", plataforma:"", botao:"Comprar curso", metodos:METODOS.slice(0,5), mostrar:true}
+       imagem:"", preco:"", checkout:"", plataforma:"", botao:"Comprar curso", metodos:METODOS.slice(0,5), linksPagamento:{}, mostrar:true}
     ],
     blocos:[
       {id:"b1", titulo:"Como funciona o editor",
@@ -580,14 +580,15 @@ function enviarCheckout(ev){
     item:(checkoutAtual.tipo==="plano"?item.nome:item.titulo),
     preco:item.preco||"", pagamento:metodoEscolhido});
   gravarJSON(CHAVE_MATRICULAS, matriculas);
-  const link=normalizarUrl(item.checkout);
+  const linkMetodo=item.linksPagamento ? item.linksPagamento[metodoEscolhido] : "";
+  const link=normalizarUrl(linkMetodo || item.checkout);
   if(link){
     aviso.className="aviso ok";
     aviso.textContent="✓ Abrindo o checkout direto para pagar com "+metodoEscolhido+"...";
     window.open(link,"_blank","noopener");
   }else{
     aviso.className="aviso erro";
-    aviso.innerHTML="O checkout deste item ainda não foi ligado pelo administrador. "
+    aviso.innerHTML="O link de pagamento com "+esc(metodoEscolhido)+" ainda não foi ligado pelo administrador. "
       +"Toque em Voltar e fale na página de Contato para concluir a compra.";
   }
 }
@@ -823,6 +824,22 @@ function abaMenu(){
       }).join("")
     + '<div class="botoes-linha"><button class="btn" onclick="adicionarLinkMenu()">Adicionar link ao menu</button></div></div>';
 }
+function setLinkPagamento(lista, indice, metodo, valor){
+  const item=estado[lista][indice];
+  if(!item.linksPagamento) item.linksPagamento={};
+  item.linksPagamento[metodo]=valor;
+  salvarAutomatico();
+}
+function camposLinksPagamento(lista, i, item){
+  const links=item.linksPagamento||{};
+  return "<p style='color:var(--muted);line-height:1.6;margin:14px 0 4px'><b>Link de cada pagamento</b> — "
+    + "cole um link para cada forma: o cliente escolhe Pix, Boleto, Cartão de crédito, Cartão de débito ou Fatura "
+    + "e vai direto para o link daquela forma. Se deixar vazio, usa o link do checkout acima.</p>"
+    + METODOS.slice(0,5).map(function(m){
+        return campoTexto("Link do "+m, links[m]||"",
+          "setLinkPagamento('"+lista+"',"+i+",'"+m+"',this.value)");
+      }).join("");
+}
 function abaPlanos(){
   return '<div class="bloco"><h3>Planos e preços — editor de texto de cada plano</h3>'
     + "<p style='color:var(--muted);line-height:1.6'>Cada plano abaixo tem seu próprio editor de texto: nome, período, preço, etiqueta, "
@@ -841,6 +858,7 @@ function abaPlanos(){
       + campoArea("O que desbloqueia — um item por linha", (p.beneficios||[]).join("\n"), "setBeneficios("+i+",this.value)")
       + campoPlataforma(p.plataforma, "setItem('planos',"+i+",'plataforma',this.value)")
       + campoTexto("Link do checkout (pagamento) — Hotmart, Kiwify, Cakto, Lastlink etc.", p.checkout, "setItem('planos',"+i+",'checkout',this.value)")
+      + camposLinksPagamento('planos', i, p)
       + campoTexto("Texto do botão de compra", p.botao, "setItem('planos',"+i+",'botao',this.value)")
       + checksMetodos(p, "estado.planos["+i+"]")
       + '<div class="checks"><label><input type="checkbox"'+(p.mostrar!==false?" checked":"")
@@ -863,6 +881,7 @@ function abaCursos(){
       + campoTexto("Link da imagem do cartão (opcional)", c.imagem, "setItem('cursos',"+i+",'imagem',this.value)")
       + campoPlataforma(c.plataforma, "setItem('cursos',"+i+",'plataforma',this.value)")
       + campoTexto("Link do checkout deste curso", c.checkout, "setItem('cursos',"+i+",'checkout',this.value)")
+      + camposLinksPagamento('cursos', i, c)
       + campoTexto("Texto do botão", c.botao, "setItem('cursos',"+i+",'botao',this.value)")
       + checksMetodos(c, "estado.cursos["+i+"]")
       + '<div class="checks"><label><input type="checkbox"'+(c.mostrar!==false?" checked":"")
