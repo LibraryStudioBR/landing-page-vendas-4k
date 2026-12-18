@@ -289,6 +289,7 @@ function estadoPadrao(){
     heroImagem:"",
     menu:{inicio:"Início", conteudos:"Conteúdos", sobre:"Sobre", contato:"Contato", duvidas:"Dúvidas", planos:"Planos"},
     mostrarPaginas:{conteudos:true, sobre:true, contato:true, duvidas:true},
+    menuLinks:[],
     sobreTitulo:"Sobre",
     sobreTexto:"Aqui você aprende com calma e cresce todos os dias.\n\nEscolha o plano que combina com você: mensal, meses Premium, Anual Exclusivo ou Vitalício Pro Ilimitado. Depois do pagamento no checkout, sua matrícula é liberada e as aulas do seu plano ficam desbloqueadas.",
     contatoTexto:"Preencha abaixo ou chame no WhatsApp. Respondo o mais rápido que puder.",
@@ -399,7 +400,22 @@ function renderMenu(){
     return v==="inicio"||v==="planos"||estado.mostrarPaginas[v]!==false;
   }).map(function(v){
     return '<button class="navbtn'+(v===viewAtual?" ativo":"")+'" data-view="'+v+'" onclick="irPara(\''+v+'\')">'+esc(estado.menu[v]||v)+"</button>";
-  }).join("");
+  }).join("")
+  + (estado.menuLinks||[]).filter(function(l){return l.mostrar!==false && l.texto;}).map(function(l){
+      return '<button class="navbtn" onclick="abrirLinkMenu(\''+l.id+'\')">'+esc(l.texto)+"</button>";
+    }).join("");
+}
+function abrirLinkMenu(id){
+  const l=(estado.menuLinks||[]).find(function(x){return x.id===id;});
+  if(!l) return;
+  const url=normalizarUrl(l.link);
+  if(url) window.open(url,"_blank","noopener");
+}
+function adicionarLinkMenu(){
+  if(!estado.menuLinks) estado.menuLinks=[];
+  estado.menuLinks.push({id:"m"+Math.random().toString(36).slice(2,9),
+    texto:"Novo link", link:"", mostrar:true});
+  salvarAutomatico(); renderAdmin();
 }
 function precoHtml(item){
   if(!String(item.preco||"").trim()) return 'A definir';
@@ -764,7 +780,8 @@ function enviarImagemHero(input){
   leitor.readAsDataURL(arq);
 }
 function abaMenu(){
-  return '<div class="bloco"><h3>Menu do topo</h3>'
+  return '<div class="bloco"><h3>Menu do topo — editor de texto</h3>'
+    + "<p style='color:var(--muted);line-height:1.6'>Edite o texto de cada botão do menu: Início, Conteúdos, Sobre, Contato, Dúvidas e Planos. Salva sozinho ao digitar.</p>" 
     + ORDEM_MENU.map(function(v){
         return campoTexto("Nome do botão: "+v, estado.menu[v], "setCampo('menu."+v+"',this.value)");
       }).join("")
@@ -773,8 +790,22 @@ function abaMenu(){
         return '<label><input type="checkbox"'+(estado.mostrarPaginas[v]!==false?" checked":"")
           +' onchange="estado.mostrarPaginas.'+v+'=this.checked;salvarAutomatico()">Mostrar página '+esc(estado.menu[v])+"</label>";
       }).join("")
-    + "</div><p style='color:var(--muted);line-height:1.6'>O visitante vê só o menu e os botões de compra. Não há botão de admin na página: "
-    + "para você entrar, acrescente <b>#admin</b> no fim do endereço da página.</p></div>";
+    + "</div><p style='color:var(--muted);line-height:1.6'>O botão dourado <b>Login admin</b> fica no menu do topo. "
+    + "Ele só abre a tela de e-mail e senha: sem a sua senha, ninguém entra no painel.</p></div>"
+    + '<div class="bloco"><h3>Adicionar link ao menu</h3>'
+    + "<p style='color:var(--muted);line-height:1.6'>Crie um botão novo no menu: escreva o texto, cole qualquer link "
+    + "(Hotmart, Kiwify, Cakto, Lastlink, WhatsApp, Instagram...) e ele aparece no menu para o cliente clicar.</p>"
+    + (estado.menuLinks||[]).map(function(l,i){
+        return '<div class="bloco"><h3>Link do menu '+(i+1)+" — "+esc(l.texto)+"</h3>"
+          + campoTexto("Texto do botão no menu", l.texto, "setItem('menuLinks',"+i+",'texto',this.value)")
+          + campoTexto("Link (cole o endereço)", l.link, "setItem('menuLinks',"+i+",'link',this.value)")
+          + '<div class="checks"><label><input type="checkbox"'+(l.mostrar!==false?" checked":"")
+          + ' onchange="estado.menuLinks['+i+'].mostrar=this.checked;salvarAutomatico()">Mostrar no menu</label></div>'
+          + '<div class="botoes-linha">'
+          + '<button class="btn pequeno sec" onclick="abrirLinkMenu(\''+l.id+'\')">Testar link</button>'
+          + '<button class="btn pequeno perigo" onclick="excluirItem(\'menuLinks\','+i+')">Excluir link</button></div></div>';
+      }).join("")
+    + '<div class="botoes-linha"><button class="btn" onclick="adicionarLinkMenu()">Adicionar link ao menu</button></div></div>';
 }
 function abaPlanos(){
   return '<div class="bloco"><h3>Planos e preços — editor de texto de cada plano</h3>'
