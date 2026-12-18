@@ -436,7 +436,7 @@ function cartaoBloco(b){
   }else{
     corpo+='<div class="pagamentos">🔒 Conteúdo bloqueado — liberado após adquirir um plano</div>'
       + '<button class="btn" onclick="irPara(\'planos\')">Assinar para desbloquear</button>'
-      + '<button class="fechar" onclick="desbloquearBloco(\''+b.id+'\')">Já paguei — desbloquear com código</button>';
+;
   }
   return corpo+"</article>";
 }
@@ -831,13 +831,12 @@ function abaBlocos(){
   return '<div class="bloco"><h3>Blocos de texto e links das plataformas</h3>'
     + "<p style='color:var(--muted);line-height:1.6'>Cada bloco aparece na página inicial para o cliente. "
     + "Escolha a plataforma (Hotmart, Kiwify, Cakto, Lastlink...), cole o link e salve — o botão Salvar fica no topo e também salva sozinho ao digitar. "
-    + "Com o bloqueio ligado, o cliente vê só a informação; o conteúdo completo abre com o código que você entrega após o pagamento.</p></div>"
+    + "Com o bloqueio ligado, o cliente vê só a informação; o conteúdo completo só aparece quando você desligar o bloqueio aqui no admin.</p></div>"
     + (estado.blocos||[]).map(function(b,i){
       return '<div class="bloco"><h3>Bloco '+(i+1)+" — "+esc(b.titulo)+"</h3>"
         + campoTexto("Título do bloco", b.titulo, "setItem('blocos',"+i+",'titulo',this.value)")
         + campoArea("Informação que o cliente vê antes de pagar", b.texto, "setItem('blocos',"+i+",'texto',this.value)")
         + campoArea("Conteúdo completo (só aparece depois de desbloquear)", b.completo||"", "setItem('blocos',"+i+",'completo',this.value)")
-        + campoTexto("Código de desbloqueio (entregue ao cliente após o pagamento)", b.codigo||"", "setItem('blocos',"+i+",'codigo',this.value)")
         + campoPlataforma(b.plataforma, "setItem('blocos',"+i+",'plataforma',this.value)")
         + campoTexto("Link da plataforma (Hotmart, Kiwify, Cakto, Lastlink...)", b.link, "setItem('blocos',"+i+",'link',this.value)")
         + campoTexto("Texto do botão", b.botao, "setItem('blocos',"+i+",'botao',this.value)")
