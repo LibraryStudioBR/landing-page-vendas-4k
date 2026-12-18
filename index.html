@@ -355,6 +355,18 @@ function carregarEstado(){
   else if(embutido) estado = embutido;
   const padrao = estadoPadrao();
   for(const k in padrao){ if(estado[k]===undefined) estado[k]=padrao[k]; }
+  for(const k in padrao.menu){ if(!estado.menu[k]) estado.menu[k]=padrao.menu[k]; }
+  for(const k in padrao.mostrarPaginas){
+    if(estado.mostrarPaginas[k]===undefined) estado.mostrarPaginas[k]=padrao.mostrarPaginas[k];
+  }
+  // Preços escolhidos por Douglas (Clube do Pro Premium): preenche plano sem preço
+  // mesmo se o navegador já tinha uma versão antiga salva com "A definir".
+  const precosPadrao = {"Mensal":"R$ 50,00","Trimestral Premium":"R$ 120,00",
+    "Semestral Premium":"R$ 200,00","Anual Exclusivo":"R$ 350,00",
+    "Vitalício Pro Ilimitado":"R$ 1.000,00"};
+  (estado.planos||[]).forEach(function(pl){
+    if(!String(pl.preco||"").trim() && precosPadrao[pl.nome]) pl.preco=precosPadrao[pl.nome];
+  });
 }
 let timerSalvar=null;
 function salvarEstado(mostrar){
