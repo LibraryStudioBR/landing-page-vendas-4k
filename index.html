@@ -322,12 +322,7 @@ function estadoPadrao(){
       {id:"c1", titulo:"Curso principal", descricao:"Edite este cartão no painel do administrador: título, texto, imagem e link do checkout.",
        imagem:"", preco:"", checkout:"", plataforma:"", botao:"Comprar curso", metodos:METODOS.slice(0,5), mostrar:true}
     ],
-    blocos:[
-      {id:"b1", titulo:"Como funciona o editor",
-       texto:"Este conteúdo explica como utilizar o menu do editor para adicionar blocos de texto e links de plataformas como Hotmart, Kiwify, Cakto e Lastlink. O acesso completo a essas funcionalidades e a liberação para uso estarão disponíveis após a aquisição de um plano.",
-       completo:"Conteúdo completo liberado. Edite este texto no admin, na aba Blocos e links.",
-       bloqueado:true, codigo:"", plataforma:"", link:"", botao:"Ver planos", mostrar:true}
-    ]
+    blocos:[]
   };
 }
 
@@ -364,6 +359,9 @@ function carregarEstado(){
   const precosPadrao = {"Mensal":"R$ 50,00","Trimestral Premium":"R$ 120,00",
     "Semestral Premium":"R$ 200,00","Anual Exclusivo":"R$ 350,00",
     "Vitalício Pro Ilimitado":"R$ 1.000,00"};
+  estado.blocos=(estado.blocos||[]).filter(function(b){
+    return b.id!=="b1" && b.titulo!=="Como funciona o editor";
+  });
   (estado.planos||[]).forEach(function(pl){
     if(!String(pl.preco||"").trim() && precosPadrao[pl.nome]) pl.preco=precosPadrao[pl.nome];
   });
